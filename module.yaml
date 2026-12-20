@@ -1,0 +1,24 @@
+# Манифест модуля collibri-storage (Collibri).
+
+name: "GitHub Storage"
+description: "Внешнее хранилище файлов в GitHub: выгрузка и загрузка баз и настроек."
+entry: bot.py
+
+# Панель выдаёт локальный порт и проксирует к нему запросы по /m/collibri-storage/...
+web: true
+web_path: storage
+
+env:
+  STORAGE_GITHUB_TOKEN:
+    required: true
+    secret: true
+    description: "GitHub PAT с правом Contents: Read and write на репозиторий данных"
+  STORAGE_REPO:
+    default: "koti162tyt/collibri-storage-data"
+    description: "owner/repo для хранения файлов (приватный репозиторий)"
+  STORAGE_BRANCH:
+    default: "main"
+    description: "ветка репозитория данных"
+  STORAGE_MAX_BYTES:
+    default: "10485760"
+    description: "максимальный размер одного файла в байтах (по умолчанию 10 МБ)"
