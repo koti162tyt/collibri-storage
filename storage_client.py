@@ -65,9 +65,15 @@ class StorageClient:
     # ---------- служебное ----------
 
     def path(self, path: str) -> str:
-        """Полный путь в репозитории с учётом префикса модуля."""
+        """Полный путь в репозитории с учётом префикса модуля.
+
+        Если путь уже начинается с префикса (например, пришёл из files()),
+        второй раз его не добавляем.
+        """
         clean = (path or "").lstrip("/")
         if self.prefix:
+            if clean == self.prefix or clean.startswith(self.prefix + "/"):
+                return clean
             return f"{self.prefix}/{clean}" if clean else self.prefix
         return clean
 
