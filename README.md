@@ -44,6 +44,28 @@ answer = link.call("collibri-storage", "/download?path=ozernik/backups/...", tim
 data = base64.b64decode(answer.json()["content_b64"])
 ```
 
+## Хелпер для соседних модулей
+
+В репозитории лежит `storage_client.py` (только стандартная библиотека) —
+как `transport_client.py` у транспортов. Скопируй его рядом с `link.py`:
+
+```python
+from link import Link
+from storage_client import StorageClient, StorageClientError
+
+storage = StorageClient(Link(), prefix="ozernik")
+
+storage.upload("backups/backup.zip", data, message="backup ozernik")
+data = storage.download("backups/backup.zip")
+for item in storage.files("backups/"):
+    print(item["path"], item["size"])
+storage.delete("backups/backup.zip")
+```
+
+`prefix` — необязательный префикс модуля: все пути идут относительно него,
+так два модуля не перемешают свои файлы. Без префикса работают полные пути.
+Ошибки — `StorageClientError` с понятным текстом.
+
 ## Настройка
 
 1. Приватный репозиторий данных `koti162tyt/collibri-storage-data`
