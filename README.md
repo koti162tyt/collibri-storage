@@ -66,6 +66,37 @@ storage.delete("backups/backup.zip")
 так два модуля не перемешают свои файлы. Без префикса работают полные пути.
 Ошибки — `StorageClientError` с понятным текстом.
 
+### Архивы: `storage_backup.py`
+
+Второй файл рядом — переиспользуемый слой для бэкапов: выгрузка с
+ротацией и безопасное восстановление. Скопируй его в модуль вместе с
+`storage_client.py`:
+
+```python
+from link import Link
+from storage_backup import BackupStore
+
+store = BackupStore(Link(), prefix="ozernik", folder="backups", keep=7)
+
+store.upload("backup_2026-12-19_15-00-00.zip", archive_bytes)
+latest = store.latest()                    # {"path", "size", "sha"}
+name, data = store.download_latest()       # (имя архива, байты)
+
+# распаковать безопасно: только ожидаемые файлы, в корень модуля
+store.extract(data, root_dir, allowed=["database.db", "modules/rsn/rsn.db"])
+```
+
+| Вызов | Что делает |
+|---|---|
+| `upload(name, data)` | кладёт архив и удаляет лишние сверх `keep` |
+| `list()` / `latest()` | архивы под папкой модуля, от старых к новым |
+| `download(name)` / `download_latest()` | скачивает и проверяет `sha256` |
+| `extract(data, root, allowed=...)` | распаковывает безопасно: пути без `..` и абсолютных, только файлы из `allowed` |
+| `prune()` | удаляет старые архивы, возвращает их пути |
+
+Восстановление не запускает само ничего: модуль решает, когда его звать
+(например, при старте до открытия базы) — так же, как Озерник.
+
 ## Настройка
 
 1. Приватный репозиторий данных `koti162tyt/collibri-storage-data`
